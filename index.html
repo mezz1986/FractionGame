@@ -30,7 +30,7 @@ let answers = [];
 let timeLeft = 60;
 let timer;
 
-// Start Game function
+// Start Game
 function startGame(){
   document.getElementById("startScreen").style.display = "none";
   document.getElementById("game").style.display = "block";
@@ -43,7 +43,7 @@ function startGame(){
   newQuestion();
 }
 
-// GCD and LCM
+// GCD / LCM / Helpers
 function gcd(a,b){return b?gcd(b,a%b):a;}
 function lcm(a,b){return (a*b)/gcd(a,b);}
 function simplify(n,d){let g=gcd(Math.abs(n),Math.abs(d)); return (n/g)+"/"+(d/g);}
@@ -52,7 +52,7 @@ function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
 // Timer
 function startTimer(){
   clearInterval(timer);
-  timeLeft = 60; // 1 minute
+  timeLeft = 60;
   updateTimerDisplay();
 
   timer = setInterval(()=>{
@@ -92,6 +92,23 @@ function newQuestion(){
   let top1 = m1*d1 + n1;
   let top2 = m2*d2 + n2;
 
+  // 🔥 FIX: Ensure larger fraction comes first when subtracting
+  if (!add) {
+    if (top2 / d2 > top1 / d1) {
+      // Swap numerators
+      let tTop = top1; top1 = top2; top2 = tTop;
+
+      // Swap denominators
+      let tD = d1; d1 = d2; d2 = tD;
+
+      // Swap mixed parts
+      let tM = m1; m1 = m2; m2 = tM;
+
+      // Swap simple numerators
+      let tN = n1; n1 = n2; n2 = tN;
+    }
+  }
+
   let common = lcm(d1,d2);
   let A = top1*(common/d1);
   let B = top2*(common/d2);
@@ -119,7 +136,9 @@ function pick(i){
     score+=10;
     document.getElementById("feedback").innerHTML="✔️";
     if(score%50===0){ level++; document.getElementById("level").innerText=level; }
-  } else { document.getElementById("feedback").innerHTML="❌"; }
+  } else {
+    document.getElementById("feedback").innerHTML="❌";
+  }
   document.getElementById("score").innerText=score;
   setTimeout(newQuestion,800);
 }
